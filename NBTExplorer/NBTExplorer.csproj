@@ -201,6 +201,7 @@
     <Compile Include="Vendor\Be.Windows.Forms.HexBox\NativeMethods.cs" />
     <Compile Include="Vendor\Be.Windows.Forms.HexBox\Util.cs" />
     <Compile Include="Windows\FormHandlers.cs" />
+    <Compile Include="Windows\SystemFileDialog.cs" />
     <Compile Include="Windows\NbtClipboardControllerWin.cs" />
     <Compile Include="Windows\SearchStateWin.cs" />
     <Compile Include="Windows\Search\WildcardRuleForm.cs">

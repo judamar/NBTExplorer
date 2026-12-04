@@ -1757,6 +1757,9 @@ namespace Be.Windows.Forms
 		#endregion
 
 		#region Caret methods
+		// The user32 caret only exists on Windows; elsewhere OnPaint draws it (without blinking).
+		Rectangle _paintedCaret;
+
 		void CreateCaret()
 		{
 			if(_byteProvider == null || _keyInterpreter == null || _caretVisible || !this.Focused)
@@ -1767,11 +1770,15 @@ namespace Be.Windows.Forms
             // define the caret width depending on InsertActive mode
             int caretWidth = (this.InsertActive) ? 1 : (int)_charSize.Width;
             int caretHeight = (int)_charSize.Height;
-			NativeMethods.CreateCaret(Handle, IntPtr.Zero, caretWidth, caretHeight);
+			if(NBTExplorer.Interop.IsWindows)
+				NativeMethods.CreateCaret(Handle, IntPtr.Zero, caretWidth, caretHeight);
+			else
+				_paintedCaret.Size = new Size(caretWidth, caretHeight);
 
 			UpdateCaret();
 
-			NativeMethods.ShowCaret(Handle);
+			if(NBTExplorer.Interop.IsWindows)
+				NativeMethods.ShowCaret(Handle);
 
 			_caretVisible = true;
 		}
@@ -1786,7 +1793,13 @@ namespace Be.Windows.Forms
 			long byteIndex =_bytePos - _startByte;
 			PointF p = _keyInterpreter.GetCaretPointF(byteIndex);
 			p.X += _byteCharacterPos*_charSize.Width;
-			NativeMethods.SetCaretPos((int)p.X, (int)p.Y);
+			if(NBTExplorer.Interop.IsWindows)
+				NativeMethods.SetCaretPos((int)p.X, (int)p.Y);
+			else if(_paintedCaret.Location != new Point((int)p.X, (int)p.Y))
+			{
+				_paintedCaret.Location = new Point((int)p.X, (int)p.Y);
+				Invalidate();
+			}
 		}
 
 		void DestroyCaret()
@@ -1796,7 +1809,10 @@ namespace Be.Windows.Forms
 
 			System.Diagnostics.Debug.WriteLine("DestroyCaret()", "HexBox");
 
-			NativeMethods.DestroyCaret();
+			if(NBTExplorer.Interop.IsWindows)
+				NativeMethods.DestroyCaret();
+			else
+				Invalidate();
 			_caretVisible = false;
 		}
 
@@ -2312,6 +2328,12 @@ namespace Be.Windows.Forms
 				PaintHexAndStringView(e.Graphics, _startByte, _endByte);
 				if(_shadowSelectionVisible)
 					PaintCurrentBytesSign(e.Graphics);
+			}
+
+			if(_caretVisible && !NBTExplorer.Interop.IsWindows)
+			{
+				using(Brush caretBrush = new SolidBrush(Color.FromArgb(128, ForeColor)))
+					e.Graphics.FillRectangle(caretBrush, _paintedCaret);
 			}
 		}
 

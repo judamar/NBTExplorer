@@ -168,8 +168,9 @@ namespace NBTExplorer.Windows
                 Filter = "All Files|*|NBT Files (*.dat, *.schematic)|*.dat;*.nbt;*.schematic|Region Files (*.mca, *.mcr)|*.mca;*.mcr",
                 FilterIndex = 0,
             }) {
-                if (ofd.ShowDialog() == DialogResult.OK) {
-                    OpenPaths(ofd.FileNames);
+                string[] paths = SystemFileDialog.Show(ofd);
+                if (paths != null) {
+                    OpenPaths(paths);
                 }
             }
 
@@ -191,8 +192,9 @@ namespace NBTExplorer.Windows
                     if (_openFolderPath != null)
                         ofd.InitialDirectory = _openFolderPath;
 
-                    if (ofd.ShowDialog() == DialogResult.OK) {
-                        _openFolderPath = Path.GetDirectoryName(ofd.FileName);
+                    string[] paths = SystemFileDialog.Show(ofd);
+                    if (paths != null) {
+                        _openFolderPath = Path.GetDirectoryName(paths[0]);
                         OpenPaths(new string[] { _openFolderPath });
                     }
                 }
@@ -202,9 +204,10 @@ namespace NBTExplorer.Windows
                     if (_openFolderPath != null)
                         ofd.SelectedPath = _openFolderPath;
 
-                    if (ofd.ShowDialog() == DialogResult.OK) {
-                        _openFolderPath = ofd.SelectedPath;
-                        OpenPaths(new string[] { ofd.SelectedPath });
+                    string path = SystemFileDialog.Show(ofd);
+                    if (path != null) {
+                        _openFolderPath = path;
+                        OpenPaths(new string[] { path });
                     }
                 }
             }

@@ -564,11 +564,12 @@ namespace NBTExplorer.Windows
                 ofd.Filter = "Binary Data|*|Text Data (*.txt)|*.txt";
                 ofd.FilterIndex = 0;
 
-                if (ofd.ShowDialog() == DialogResult.OK) {
-                    if (Path.GetExtension(ofd.FileName) == ".txt")
-                        ImportText(ofd.FileName);
+                string[] paths = SystemFileDialog.Show(ofd);
+                if (paths != null) {
+                    if (Path.GetExtension(paths[0]) == ".txt")
+                        ImportText(paths[0]);
                     else
-                        ImportRaw(ofd.FileName);
+                        ImportRaw(paths[0]);
                 }
             }
         }
@@ -581,11 +582,12 @@ namespace NBTExplorer.Windows
                 sfd.FilterIndex = 0;
                 sfd.OverwritePrompt = true;
 
-                if (sfd.ShowDialog() == DialogResult.OK) {
-                    if (Path.GetExtension(sfd.FileName) == ".txt")
-                        ExportText(sfd.FileName);
+                string[] paths = SystemFileDialog.Show(sfd);
+                if (paths != null) {
+                    if (Path.GetExtension(paths[0]) == ".txt")
+                        ExportText(paths[0]);
                     else
-                        ExportRaw(sfd.FileName);
+                        ExportRaw(paths[0]);
                 }
             }
         }
